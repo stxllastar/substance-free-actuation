@@ -1,0 +1,2 @@
+"nGens" "nExamples" "nLearners" "aProportion" "aProb" "bProb" "aWeight" "bWeight" "muA" "sigA" "muE" "lambda" "omega" "biasProp" "lambdaGroups" "tau" "islandNorm" "initA_mu" "initA_sd" "initB_mu" "initB_sd" "bounded" "storeIvl" "seed" "finalMeanA" "finalSdA" "finalMeanB" "finalSdB"
+"1" 200 100 1000 0.5 0.1 0.2 0.85 0.3 730 50 530 20 2 1 "B" 20 100.226440886907 100 10 5 10 TRUE 1 1 43.6849386128539 5.00329264035312 7.8270511836495 6.18571752945076
