@@ -8,11 +8,11 @@
 ## Usage: put this file in the same folder as substance_free.R, then run
 ## the whole file:
 ##   - from a terminal:  Rscript parameter_sweep.R 1   (lambda x tau)
-##                       Rscript parameter_sweep.R 2   (aProb x aWeight)
+##                       Rscript parameter_sweep.R 2 <lambda> <tau>  (aProb x aWeight)
 ##   - in R / RStudio:   set `sweep` in the SETTINGS section, then
 ##                       source("parameter_sweep.R")
 ##
-## Outputs (in output/sweep_<xParam>_x_<yParam>/):
+## Outputs (in output/sweep_<xParam>_x_<yParam>/, with _lam<lambda>_tau<tau> for sweep 2):
 ##   runs/                one .params file per run (writeFinal = TRUE),
 ##                        named by its parameter values
 ##   sweep_results.csv    all runs in one table
@@ -80,6 +80,8 @@ heatmapPlot <- function(df, xParam, yParam, outcome = "finalMeanB",
                         pMax = 200) {
   titles <- c(finalMeanB = "Final mean of p, group B (rest of population)",
               finalMeanA = "Final mean of p, group A (reference group)")
+  axisLabels <- list(aWeight = quote(w[A]), aProb = quote(pi[A]))
+  axisLab <- function(p) if (p %in% names(axisLabels)) axisLabels[[p]] else p
 
   ggplot(df, aes(x = .data[[xParam]], y = .data[[yParam]],
                  fill = .data[[outcome]])) +
@@ -87,10 +89,10 @@ heatmapPlot <- function(df, xParam, yParam, outcome = "finalMeanB",
     scale_fill_gradientn(colours = c("#2166AC", "white", "#B2182B"),
                          limits = c(0, pMax), oob = scales::squish,
                          name = "p (Hz)") +
-    labs(x = xParam, y = yParam, title = titles[[outcome]]) +
-    theme_bw()
+    labs(x = axisLab(xParam), y = axisLab(yParam), title = titles[[outcome]]) +
+    theme_bw() +
+    theme(axis.title = element_text(size = 18))
 }
-
 ## =====================================================================
 ## SETTINGS: edit below, then run the whole file
 ## =====================================================================
@@ -120,7 +122,8 @@ baseSettings <- list(
 ##   1: outside pressure (lambda) vs strength of the island-norm prior (tau;
 ##      smaller tau = stronger pull toward the centralized norm)
 ##   2: exposure to (aProb) and weighting of (aWeight) the reference
-##      group's tokens in group B, at a strong outside pressure (lambda = 20)
+##      group's tokens in group B, at a fixed lambda and tau given as arguments
+
 sweep <- 1
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) > 0) sweep <- as.integer(args[1])
@@ -131,8 +134,10 @@ if (sweep == 1) {
   yParam  <- "lambda"                  # mean outside pressure toward [a]
   yValues <- seq(0, 40, by = 4)        # 0 to 40 Hz, steps of 4
 } else if (sweep == 2) {
-  baseSettings$lambda <- as.numeric(args[2])  # fixed outside pressure (Hz)
-  baseSettings$tau    <- as.numeric(args[3])  # fixed prior SD (Hz)
+  if (length(args) >= 3) {
+    baseSettings$lambda <- as.numeric(args[2])  # fixed outside pressure (Hz)
+    baseSettings$tau    <- as.numeric(args[3])  # fixed prior SD (Hz)
+  }
   xParam  <- "aWeight"                 # weight of A tokens for B learners
   xValues <- seq(0, 1, by = 0.05)      # 0 to 1, steps of 0.05
   yParam  <- "aProb"                   # P(B learner's token comes from A)
